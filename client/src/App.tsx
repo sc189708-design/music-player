@@ -15,7 +15,6 @@ import {
   Volume2,
   MoreHorizontal,
 } from "lucide-react"
-import { article, track } from "framer-motion/client";
 
 type Track = {
   id: number,
