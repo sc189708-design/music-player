@@ -1,20 +1,17 @@
 import mongoose from "mongoose";
-import dotenv from "dotenv";
 
-dotenv.config();
-
-const connectDb = async (): Promise<void> => {
-    try {
-        const uri = process.env.Mongo_Uri;
-        if (!uri) {
-            throw new Error("Mongo_Uri now difined in .env")
-        }
-        await mongoose.connect(uri);
-        console.log("Server is concted")
-    } catch (err) {
-        console.log("Server have some error", err);
+export const connectDB = async ()=> {
+    const mongoUri = process.env.MONGO_URI ;
+    if(!mongoUri){
+        console.error("Mongo Uri is not defined in enviroment verables");
         process.exit(1);
     }
-};
 
-export default connectDb;
+    try{
+        await mongoose.connect(mongoUri);
+        console.log('MongoDb connected sucessfully ✅');
+    } catch(error){
+        console.error('some error in your database config (db.ts):',error);
+        process.exit(1);
+    }
+}
