@@ -1,24 +1,30 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import songRoutes from './routes/songRoutes'
 dotenv.config();
 
-import {connectDB} from './/config/db'
+import { connectDB } from './/config/db'
 
 const app = express();
-const Port = process.env.PORT || 3000;
+
+app.use(express.json());
+
+app.use('/api/songs', songRoutes);
+
+const Port = process.env.PORT || 4300;
 
 app.get('/', (req, res) => {
     res.send('Hey your server is runing successfully');
 });
 
-const startServer = async ()=> {
-    try{
+const startServer = async () => {
+    try {
         await connectDB();
-        app.listen(Port, ()=> {
+        app.listen(Port, () => {
             console.log(`Server is runnig on Port ${Port}`);
         });
-    } catch(error){
+    } catch (error) {
         console.log(`server faild to start:`, error);
         process.exit(1);
     }
