@@ -8,6 +8,9 @@ import youtubeRoutes from './routes/youtubeRoutes'
 import { connectDB } from './/config/db'
 
 const app = express();
+app.use(cors({
+    origin: "http://localhost:5173"
+}));
 
 app.use(express.json());
 

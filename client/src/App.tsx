@@ -1,4 +1,12 @@
 import { useState } from "react";
+import YouTubeSearch from "./components/YoutubeSearch";
+interface YouTubeSong {
+  videoId: string;
+  title: string;
+  artist: string;
+  thumbnail: string
+}
+
 import {
   AudioLines,
   Home,
@@ -63,6 +71,8 @@ function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [search, setSearch] = useState('');
   const [favorties, setfavorties] = useState<number[]>([]);
+  const [youtubeSong, SetYoutubeSong] = useState<YouTubeSong[]>([]);
+  const [loading, SetLoading] = useState(false);
 
   const filtertracks = tracks.filter((tracks) =>
     `${tracks.title} ${tracks.artist} ${tracks.category}`
@@ -100,6 +110,26 @@ function App() {
         : [...previous, id]
     )
   }
+
+  const searchYouTube = async (qurey: string) => {
+    if (!qurey.trim()) {
+      SetYoutubeSong([])
+      return;
+    }
+    try {
+      SetLoading(true);
+      const response = await fetch(`http://localhost:4300/api/youtube/search?q=${encodeURIComponent(qurey)}`);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || 'Search failed')
+      }
+      SetYoutubeSong(data.songs);
+    } catch (error) {
+      console.error("YouTube Search Error", error)
+    } finally {
+      SetLoading(false);
+    }
+  };
   return (
     <div className="min-h-screen bg-[09090f] text-white">
       <div className="flex min-h-screen">
@@ -183,12 +213,44 @@ function App() {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) =>
+                  setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    searchYouTube(search)
+                  }
+                }}
                 placeholder="Search song or artists..."
                 aria-label="Search song or artists"
                 className="w-full bg-transparent text-sm outline-none placeholder:text-gray-500"
               />
             </div>
+
+            {loading && <p>Searching songs...</p>}
+
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {youtubeSong.map((song) => (
+                <div
+                  key={song.videoId}
+                  className="cursor-pointer rounded-xl bg-gray-900 p-3"
+                >
+                  <img
+                    src={song.thumbnail}
+                    alt={song.title}
+                    className="w-full rounded-lg"
+                  />
+
+                  <h3 className="mt-2 font-semibold">
+                    {song.title}
+                  </h3>
+
+                  <p className="text-sm text-gray-400">
+                    {song.artist}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <YouTubeSearch/>
           </header>
 
           {/* Featured section */}
