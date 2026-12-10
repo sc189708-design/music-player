@@ -1,8 +1,9 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import songRoutes from './routes/songRoutes'
 dotenv.config();
+import songRoutes from './routes/songRoutes'
+import youtubeRoutes from './routes/youtubeRoutes'
 
 import { connectDB } from './/config/db'
 
@@ -11,6 +12,7 @@ const app = express();
 app.use(express.json());
 
 app.use('/api/songs', songRoutes);
+app.use('/api/youtube', youtubeRoutes);
 
 const Port = process.env.PORT || 4300;
 
