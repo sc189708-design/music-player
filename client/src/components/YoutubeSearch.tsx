@@ -9,7 +9,40 @@ interface YouTubeSong {
 }
 
 function YouTubeSearch() {
- 
+  const [search, setSearch] = useState("");
+  const [songs, setSongs] = useState<YouTubeSong[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [selectedSong, setSelectedSong] = useState<YouTubeSong | null>(null);
+  const [error, setError] = useState("");
+
+  const searchYouTube = async () => {
+    if (!search.trim()) {
+      setSongs([]);
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(
+        `http://localhost:4300/api/youtube/search?q=${encodeURIComponent(search)}`
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Search failed");
+      }
+
+      setSongs(data.songs);
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Something went wrong"
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
