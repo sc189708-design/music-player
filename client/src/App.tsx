@@ -69,10 +69,9 @@ const tracks: Track[] = [
 function App() {
   const [currenttrack, setcurrenttrack] = useState(tracks[0]);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [selectedYoutubeSong, setSelctedYoutubeSong] = useState<YouTubeSong | null>(null);
   const [search, setSearch] = useState('');
   const [favorties, setfavorties] = useState<number[]>([]);
-  const [youtubeSong, SetYoutubeSong] = useState<YouTubeSong[]>([]);
-  const [loading, SetLoading] = useState(false);
 
   const filtertracks = tracks.filter((tracks) =>
     `${tracks.title} ${tracks.artist} ${tracks.category}`
@@ -129,6 +128,7 @@ function App() {
     } finally {
       SetLoading(false);
     }
+
   };
   return (
     <div className="min-h-screen bg-[09090f] text-white">
@@ -208,7 +208,7 @@ function App() {
                 A little music can change everything.
               </p>
             </div>
-            <div className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 sm:w-72">
+            {/* <div className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 sm:w-72">
               <Search size={18} className="shrink-0 text-gray-400" />
               <input
                 type="text"
@@ -224,33 +224,27 @@ function App() {
                 aria-label="Search song or artists"
                 className="w-full bg-transparent text-sm outline-none placeholder:text-gray-500"
               />
-            </div>
+            </div> */}
 
-            {loading && <p>Searching songs...</p>}
+            <YouTubeSearch
+              oneSelectedSong={(song) => {
+                setSelctedYoutubeSong(song);
+                console.log("Selected Song:", song);
+              }} />
 
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {youtubeSong.map((song) => (
-                <div
-                  key={song.videoId}
-                  className="cursor-pointer rounded-xl bg-gray-900 p-3"
-                >
-                  <img
-                    src={song.thumbnail}
-                    alt={song.title}
-                    className="w-full rounded-lg"
-                  />
-
-                  <h3 className="mt-2 font-semibold">
-                    {song.title}
-                  </h3>
-
-                  <p className="text-sm text-gray-400">
-                    {song.artist}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <YouTubeSearch/>
+            {selectedYoutubeSong && (
+              <div className="mt-4 rounded-xl bg-white/5 p-3">
+                <h2 className="font-bold">
+                  Selected Song: {selectedYoutubeSong.title}
+                </h2>
+                <p className=" text-sm text-gray-400">
+                  {selectedYoutubeSong.artist}
+                </p>
+                <p className="text-xs text-gray-500">
+                  Video ID: {selectedYoutubeSong.videoId}
+                </p>
+              </div>
+            )}
           </header>
 
           {/* Featured section */}

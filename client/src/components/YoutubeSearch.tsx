@@ -8,11 +8,14 @@ interface YouTubeSong {
   thumbnail: string;
 }
 
-function YouTubeSearch() {
+interface YouTubeSearchProps {
+  oneSelectedSong: (song: YouTubeSong) => void;
+}
+
+function YouTubeSearch({ oneSelectedSong }: YouTubeSearchProps) {
   const [search, setSearch] = useState("");
   const [songs, setSongs] = useState<YouTubeSong[]>([]);
   const [loading, setLoading] = useState(false);
-  const [selectedSong, setSelectedSong] = useState<YouTubeSong | null>(null);
   const [error, setError] = useState("");
 
   const searchYouTube = async () => {
@@ -47,7 +50,7 @@ function YouTubeSearch() {
 
   return (
     <section className="mb-8">
-      <div className="flex gap-2 rounded-xl border border-white/10 bg-white/5 p-3">
+      <div className="flex gap-2 rounded-xl border border-white/10 bg-white/5 p-2">
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -66,25 +69,6 @@ function YouTubeSearch() {
         </button>
       </div>
 
-      {selectedSong && (
-        <div className="mt-8 rounded-2xl bg-white/5 p-4">
-          <h2 className="mb-3 text-lg font-bold">
-            Now Playing: {selectedSong.title}
-          </h2>
-
-          <iframe
-            key={selectedSong.videoId}
-            width="100%"
-            height="315"
-            src={`https://www.youtube.com/embed/${selectedSong.videoId}`}
-            title={selectedSong.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            className="rounded-xl"
-          />
-        </div>
-      )}
-
       {loading && <p className="mt-4">Searching songs...</p>}
 
       {error && <p className="mt-4 text-red-400">{error}</p>}
@@ -93,10 +77,7 @@ function YouTubeSearch() {
         {songs.map((song) => (
           <div
             key={song.videoId}
-            onClick={() => {
-              console.log("Clicked Song:", song);
-              setSelectedSong(song);
-            }}
+            onClick={() => oneSelectedSong(song)}
             className="cursor-pointer rounded-xl bg-white/5 p-3"
           >
             <img
