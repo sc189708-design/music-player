@@ -9,10 +9,10 @@ interface YouTubeSong {
 }
 
 interface YouTubeSearchProps {
-  oneSelectedSong: (song: YouTubeSong) => void;
+  onSelectSong: (song: YouTubeSong) => void;
 }
 
-function YouTubeSearch({ oneSelectedSong }: YouTubeSearchProps) {
+function YouTubeSearch({ onSelectSong }: YouTubeSearchProps) {
   const [search, setSearch] = useState("");
   const [songs, setSongs] = useState<YouTubeSong[]>([]);
   const [loading, setLoading] = useState(false);
@@ -38,7 +38,7 @@ function YouTubeSearch({ oneSelectedSong }: YouTubeSearchProps) {
         throw new Error(data.message || "Search failed");
       }
 
-      setSongs(data.songs);
+      setSongs(data.songs || []);
     } catch (error) {
       setError(
         error instanceof Error ? error.message : "Something went wrong"
@@ -62,14 +62,14 @@ function YouTubeSearch({ oneSelectedSong }: YouTubeSearchProps) {
         />
 
         <button
+          type="button"
           onClick={searchYouTube}
           className="rounded-lg bg-violet-500 px-4 py-2"
+          disabled={loading}
         >
-          Search
+          {loading ? "Searching..." : "Search"}
         </button>
       </div>
-
-      {loading && <p className="mt-4">Searching songs...</p>}
 
       {error && <p className="mt-4 text-red-400">{error}</p>}
 
@@ -77,8 +77,8 @@ function YouTubeSearch({ oneSelectedSong }: YouTubeSearchProps) {
         {songs.map((song) => (
           <div
             key={song.videoId}
-            onClick={() => oneSelectedSong(song)}
-            className="cursor-pointer rounded-xl bg-white/5 p-3"
+            onClick={() => onSelectSong(song)}
+            className="cursor-pointer rounded-xl bg-white/5 p-3 hover:bg-white/10"
           >
             <img
               src={song.thumbnail}
